@@ -2,14 +2,21 @@ import { black, createCliRenderer } from "@opentui/core";
 import { createRoot } from "@opentui/react";
 import { Header } from "./components/header";
 import { InputBar } from "./components/inputbar";
+import { ToastProvider } from "./providers/toast";
+import { KeyboardLayerProvider } from "./providers/keyboard-layer";
+import { DialogProvider } from "./providers/dialog";
+import { DialogSearchList } from "./components/dialog-search-list";
+import { ThemeProvider, useTheme } from "./providers/theme";
 
-function App() {
-  return (
-    <box 
+function ThemedRoot(){
+  const {colors} = useTheme();
+
+  return(
+     <box 
       alignItems="center"
       flexDirection="column"
       justifyContent="center"
-      backgroundColor="#0D0D12"
+      backgroundColor={colors.background}
       width="100%"
       height="100%"
       gap={2}
@@ -20,6 +27,21 @@ function App() {
           />
         </box>
     </box>
+  )
+}
+
+
+function App() {
+  return (
+    <KeyboardLayerProvider>
+      <ThemeProvider>
+        <DialogProvider>
+          <ToastProvider>
+            <ThemedRoot/>
+          </ToastProvider>
+        </DialogProvider>
+      </ThemeProvider>
+    </KeyboardLayerProvider>
   );
 }
 
