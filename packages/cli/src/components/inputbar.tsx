@@ -6,6 +6,10 @@ import { Statusbar } from "./status-bar";
 import { CommandMenu } from "./command-menu";
 import { Command } from "./command-menu/types";
 import { useCommandMenu } from "./command-menu/use-commandmenu";
+import { useToast } from "../providers/toast";
+import { useKeyboardLayer } from "../providers/keyboard-layer";
+import { useDialog } from "../providers/dialog";
+import { useTheme } from "../providers/theme";
 
 
 type Props ={
@@ -25,6 +29,10 @@ export function InputBar({ onSubmit, disabled = false}: Props){
     const textareaRef = useRef<TextareaRenderable>(null);
     const onSubmitRef = useRef<() => void>(() =>{});
     const renderer = useRenderer();
+    const toast = useToast();
+    const dialog = useDialog();
+    const theme = useTheme();
+    const { isTopLayer, setResponder} = useKeyboardLayer();
 
     const {
         showCommandMenu,
@@ -66,12 +74,14 @@ export function InputBar({ onSubmit, disabled = false}: Props){
 
             if (command.action){
                 command.action({
-                  exit: () => renderer.destroy(),  
+                  exit: () => renderer.destroy(), 
+                  toast, 
+                  dialog,
                 });
             }else {
                 textarea.insertText(command.value + " ");
             }
-    },[renderer]);
+    },[renderer, toast]);
 
     const handleCommandExecute = useCallback((index: number) => {
         const command = resolveCommand(index);
@@ -98,7 +108,22 @@ export function InputBar({ onSubmit, disabled = false}: Props){
             return;
         }
         handleSubmit();
-    }
+    };
+
+    useEffect(() => {
+        setResponder("base", () => {
+            if (disabled) return false;
+
+            const textarea = textareaRef.current;
+            if (textarea && textarea.plainText.length > 0) {
+                textarea.setText("");
+                return true;
+            }
+            return false;
+        })
+
+        return () => setResponder("base", null); 
+    }, [disabled, setResponder]);
 
     return(
         <box width="100%" justifyContent="center" alignItems="center"> 
@@ -133,7 +158,8 @@ export function InputBar({ onSubmit, disabled = false}: Props){
                         )}
                         <textarea 
                             ref={textareaRef}
-                            focused={!disabled}
+                            focused={!disabled &&
+                                 (isTopLayer("base") || isTopLayer ("command"))}
                             keyBindings={TEXTAREA_KEY_BINDINGS}
                             onContentChange={handleTextAreaContentChange}
                             placeholder={'what the fuck do u want today ...'}/>
