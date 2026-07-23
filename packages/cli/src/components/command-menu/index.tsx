@@ -36,7 +36,7 @@ if (filtered.length === 0){
     return(
         <scrollbox ref={scrollRef} height={visibleHeight}>
             {filtered.map((cmd, i) => 
-                {const isSelected = i == selectedIndex;
+                {const isSelected = i === selectedIndex;
                     return(
                         <box 
                         key={cmd.value}

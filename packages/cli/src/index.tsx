@@ -1,48 +1,32 @@
-import { black, createCliRenderer } from "@opentui/core";
+import { createCliRenderer } from "@opentui/core";
 import { createRoot } from "@opentui/react";
-import { Header } from "./components/header";
-import { InputBar } from "./components/inputbar";
-import { ToastProvider } from "./providers/toast";
-import { KeyboardLayerProvider } from "./providers/keyboard-layer";
-import { DialogProvider } from "./providers/dialog";
-import { DialogSearchList } from "./components/dialog-search-list";
-import { ThemeProvider, useTheme } from "./providers/theme";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { RootLayout } from "./layouts/root-layout";
+import { Home } from "./screen/home";
+import { NewSession } from "./screen/new-session";
+import { useKeyboard } from "@opentui/react";
+import { Session } from "./screen/session";
 
-function ThemedRoot(){
-  const {colors} = useTheme();
-
-  return(
-     <box 
-      alignItems="center"
-      flexDirection="column"
-      justifyContent="center"
-      backgroundColor={colors.background}
-      width="100%"
-      height="100%"
-      gap={2}
-      >    
-        <Header />
-        <box width="100%" maxWidth="100%" paddingX={3}> 
-          <InputBar onSubmit={() => {}} 
-          />
-        </box>
-    </box>
-  )
-}
-
+const router = createMemoryRouter([
+  {
+    path: '/',
+    element: <RootLayout/>,
+    children: [
+      { index: true, element: <Home /> },
+      { path: 'sessions/new', element: <NewSession /> },
+      { path: 'sessions/:id', element: <Session /> },
+    ]
+  }
+]);
 
 function App() {
-  return (
-    <KeyboardLayerProvider>
-      <ThemeProvider>
-        <DialogProvider>
-          <ToastProvider>
-            <ThemedRoot/>
-          </ToastProvider>
-        </DialogProvider>
-      </ThemeProvider>
-    </KeyboardLayerProvider>
-  );
+  useKeyboard((key) => {
+    if (key.name === "q" || (key.ctrl && key.name === "c")) {
+      process.exit(0);
+    }
+  });
+
+  return <RouterProvider router={router} />;
 }
 
 const renderer = await createCliRenderer({
