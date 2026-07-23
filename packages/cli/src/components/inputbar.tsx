@@ -1,5 +1,5 @@
 import { cyan, type KeyBinding } from "@opentui/core";
-import { useRef, useCallback,useEffect, use } from "react";
+import { useRef, useCallback,useEffect} from "react";
 import { TextareaRenderable } from "@opentui/core";
 import { useRenderer } from "@opentui/react";
 import { Statusbar } from "./status-bar";
@@ -128,14 +128,13 @@ export function InputBar({ onSubmit, disabled = false}: Props){
     return(
         <box width="100%" justifyContent="center" alignItems="center"> 
             <box width="100%"
-            // TODO : add left border  
             >
                 <box
                     position = "relative"
                     width="100%"
                     paddingX={2}
                     paddingY={1}
-                    backgroundColor="#1c1c28"
+                    backgroundColor={theme.currentTheme.colors.dialogSurface}
                     gap={1}
                     >
                         {showCommandMenu && (

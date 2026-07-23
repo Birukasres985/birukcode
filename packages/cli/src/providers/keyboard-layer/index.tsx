@@ -68,7 +68,6 @@ export function KeyboardLayerProvider({ children}: { children:React.ReactNode}) 
             }
         };
 
-        renderer.destroy();
     });
 
     return(
