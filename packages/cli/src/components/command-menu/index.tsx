@@ -46,7 +46,7 @@ if (filtered.length === 0){
                         overflow="hidden"
                         backgroundColor={isSelected ? colors.selection : undefined}
                         onMouse={() => onSelect(i)}
-                        onMouseDown={() => onExecute}
+                        onMouseDown={() => onExecute(i)}
                         >
                                 <box width={COMMAND_COL_WIDTH} flexShrink={0}>
                                     <text selectable={false} fg={isSelected ? "black" : "white"}>
