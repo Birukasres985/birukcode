@@ -109,7 +109,7 @@ export function useChat(
                     duration: "0s",
                 },
             ]);
-    },[])
+    },[updateMessages])
 
     const clearStream = useCallback((requestId: string)=>{
         if (!isActiveRequest(requestId)) return;
