@@ -1,11 +1,13 @@
 import { Hono } from "hono"; 
 //import { HTTPException } from 'hono/http-exception'; 
 import { zValidator } from "@hono/zod-validator"; 
+import * as Sentry from "@sentry/hono/bun";
 import { z } from "zod"; 
 import { db  } from "@birukcode/database";
 import { Role,Mode,MessageStatus } from "@birukcode/database/enumus";
 import { findSupportedChatModel } from "@birukcode/shared"; 
-import { title } from "node:process";
+import { cwd, title } from "node:process";
+import path from "node:path";
 
 
 const createSessionSchema = z.object({ 
@@ -20,11 +22,12 @@ const createSessionSchema = z.object({
 }); 
 
 const createSessionValidator = zValidator( 
-  "json", 
-  createSessionSchema, 
-  (result, c) => { 
+  "json", createSessionSchema, (result, c) => { 
     if (!result.success) { 
-      return c.json({ error: "Invalid request body" }, 400); 
+      Sentry.logger.warn("Session creation validation failed", {
+        path: c.req.path,
+        issues: result.error.issues.length,
+      });
     } 
   }
 ); 
@@ -39,6 +42,11 @@ const app = new Hono()
             createdAt: true,
         }
     });
+
+    Sentry.logger.info("Listed sessions", {
+      count: sessions.length,
+    });
+
     return c.json(sessions);
   }) 
   .get("/:id", async (c) => {
@@ -52,8 +60,18 @@ const app = new Hono()
 
 
     if (!session) { 
+      Sentry.logger.warn("Session not found", {
+        sessionId: id,
+      });
+
       return c.json({ error: "Session not found" }, 404); 
-    } 
+    }
+      
+    Sentry.logger.info("Loaded Session", {
+        sessionId: session.id,
+        messageCount: session.messages.length,
+      })
+     
     return c.json(session); 
   }) 
   .post("/", createSessionValidator, async (c) => { 
@@ -81,6 +99,13 @@ const app = new Hono()
         },
         include:{ messages: true},
     });
+
+     Sentry.logger.info("Created Session", {
+        sessionId: session.id,
+        title: session.title,
+        cwd:session.cwd,
+      });
+
     return c.json(session,201);
   }); 
 

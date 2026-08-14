@@ -95,6 +95,7 @@ export function InputBar({ onSubmit, disabled = false}: Props){
         if (!textarea) return;
 
         textarea.onSubmit = () => {
+         console.log("🔥 TEXTAREA onSubmit FIRED");   
             onSubmitRef.current();
         };
     }, []);
