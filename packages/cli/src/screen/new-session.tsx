@@ -49,7 +49,7 @@ export function NewSession() {
                 }
                 const session = await res.json();
                 navigate (
-                    '/sessions/${session.id}',
+                    `/sessions/${session.id}`,
                     {replace: true, state: {session}}
                 );
             } catch(error) {

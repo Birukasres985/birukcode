@@ -2,11 +2,13 @@
   "name": "birukcode",
   "version": "1.0.0",
   "workspaces": [
-    "packages/*" 
+    "packages/*"
   ],
   "scripts": {
     "dev:cli": "bun run --watch packages/cli/src/index.tsx",
     "dev:server": "bun run --hot packages/server/src/index.ts"
-
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.41"
   }
 }

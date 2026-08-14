@@ -13,5 +13,5 @@ export async function getErrorMessage(response:ErrorResponse){
     } catch{
          
     }
-    return response.statusText || 'Request failed with status ${response.status}';
+    return response.statusText || `Request failed with status ${response.status}`;
 }

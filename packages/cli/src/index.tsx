@@ -6,6 +6,7 @@ import { Home } from "./screen/home";
 import { NewSession } from "./screen/new-session";
 import { useKeyboard } from "@opentui/react";
 import { Session } from "./screen/session";
+import { useEffect, useState } from "react";
 
 const router = createMemoryRouter([
   {
