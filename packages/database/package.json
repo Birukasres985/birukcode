@@ -7,7 +7,7 @@
         "./enumus": "./src/enums.ts"
     },
 "scripts": {
-    "db.generate": "bunx prisma generate"
+    "db:generate": "bunx prisma generate"
 },
 "devDependencies": {
     "@types/node": "^25.5.2",
